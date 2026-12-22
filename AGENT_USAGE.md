@@ -74,14 +74,16 @@ This repository publishes only its own discovery skill into the project folders 
 - `.agents/skills/discover-agent-skills/` and `.cursor/skills/discover-agent-skills/` for the Agents Window, including Cloud Agents that read project skills
 - `.grok/skills/discover-agent-skills/` for the Terminal UI
 
-Those copies are generated from [skills/discover-agent-skills/SKILL.md](skills/discover-agent-skills/SKILL.md). `python scripts/catalog.py generate` refreshes them; `python scripts/catalog.py check` fails if they drift.
+Those copies, plus the Grok Bot and Grok packs under `hosts/`, are generated from [skills/discover-agent-skills/SKILL.md](skills/discover-agent-skills/SKILL.md). `python scripts/catalog.py generate` refreshes them; `python scripts/catalog.py check` fails if they drift.
+
+To install a reviewed catalog skill into Grok Build, use the host skill directories above, or the optional skills CLI with `--agent grok` for Grok Build and `--agent cursor` when the Agents Window is the target. Install one selected skill at a time. Do not install the whole catalog.
 
 User-level `~/.agents/skills/` is the directory both Grok Build surfaces document as shared. Use it only when the user asked for a global install. Cloud Agents do not automatically receive unsynced `~/.agents/skills/` files; project copies remain the reliable path for repository work.
 
 To import this repository into Grok Build from GitHub, use the plugin manifests in `.cursor-plugin/` or the root Agent Plugins `plugin.json`. The plugin contains only the discovery skill. Catalog entries still point at original publishers.
 
-Grok Bot keeps skills in a private library shared by the user's Bots. After review, ask the Bot to save the selected skill under the same name and description. Enable it under **Connect apps** if a Bot cannot see a private skill. A Bot can also read `SKILL.md` from its computer; reading a file is not the same as saving it to the library.
+Grok Bot keeps skills in a private library shared by the user's Bots. After review, ask the Bot to save [hosts/grok-bot/discover-agent-skills/SKILL.md](hosts/grok-bot/discover-agent-skills/SKILL.md) under the same name and description. Enable it under **Connect apps** if a Bot cannot see a private skill. A Bot can also read `SKILL.md` from its computer; reading a file is not the same as saving it to the library. This repository cannot write a user's Bot library.
 
-Grok on the web and mobile apps documents chat, files and connectors. Those docs do not describe an Agent Skills loader. Give Grok the catalog links or the discovery skill text, then follow the same review steps. Do not report a skill as installed on Grok apps.
+Grok on the web and mobile apps documents chat, files and connectors. Those docs do not describe an Agent Skills loader. Give Grok [hosts/grok/discover-agent-skills/SKILL.md](hosts/grok/discover-agent-skills/SKILL.md) or the catalog links, then follow the same review steps. Do not report a skill as installed on Grok apps.
 
 When the same task may run on more than one of these hosts, keep the skill name, description and body identical, install only into destinations the user approved, and report any host where activation could not be verified.

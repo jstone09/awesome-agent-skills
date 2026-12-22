@@ -10,7 +10,7 @@ Release audit (2026-12-18):
 
 ## Installation and execution
 
-The local tests stage only this repository's own discovery skill in a temporary directory, then verify byte identity and non-overwrite behavior. The same first-party manifest is copied into the Grok Build project skill folders this repository publishes. No external agent runtime or third-party skill was installed, activated or executed. Native agent-specific installation and actual skill execution are unverified. Grok apps are documented as having no Agent Skills directory; Grok Bot library saves are a host action outside this repository. The documented integration flow requires the user/agent to review provenance, licensing, all supporting files, permissions and host requirements. Source verification is not a security audit or a functional test.
+The local tests stage only this repository's own discovery skill in a temporary directory, then verify byte identity and non-overwrite behavior. The same first-party manifest is copied into the Grok Build project skill folders and the Grok Bot and Grok host packs this repository publishes. No external agent runtime or third-party skill was installed, activated or executed. Native agent-specific installation and actual skill execution are unverified. Grok apps are documented as having no Agent Skills directory; Grok Bot library saves are a host action outside this repository. The documented integration flow requires the user/agent to review provenance, licensing, all supporting files, permissions and host requirements. Source verification is not a security audit or a functional test.
 
 ## Research sources
 
