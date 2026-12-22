@@ -149,21 +149,56 @@ class ReleaseTests(unittest.TestCase):
     def test_host_skill_sync_rejects_symlink(self):
         target = catalog.HOST_DISCOVERY_SKILLS[0]
         original = target.read_bytes()
-        with tempfile.TemporaryDirectory() as tmp:
-            outside = Path(tmp) / "outside.md"
-            outside.write_bytes(b"do-not-touch")
-            target.unlink()
-            target.symlink_to(outside)
-            try:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                outside = Path(tmp) / "outside.md"
+                outside.write_bytes(b"do-not-touch")
+                target.unlink()
+                try:
+                    target.symlink_to(outside)
+                except OSError:
+                    self.skipTest("symlinks unavailable")
                 with self.assertRaisesRegex(ValueError, "symlink"):
                     catalog.check_host_discovery_skills()
                 with self.assertRaisesRegex(ValueError, "symlink"):
                     catalog.sync_host_discovery_skills()
                 self.assertEqual(outside.read_bytes(), b"do-not-touch")
+        finally:
+            if target.is_symlink() or target.exists():
+                target.unlink()
+            target.write_bytes(original)
+
+    def test_host_skill_sync_rejects_symlinked_parent_before_mkdir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            (root / "hosts").symlink_to(outside)
+            old_root = catalog.ROOT
+            catalog.ROOT = root
+            try:
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    catalog.ensure_repo_dir(root / "hosts" / "grok")
+                self.assertFalse((outside / "grok").exists())
             finally:
-                if target.is_symlink() or target.exists():
-                    target.unlink()
-                target.write_bytes(original)
+                catalog.ROOT = old_root
+
+    def test_canonical_skill_rejects_symlinked_parent(self):
+        skill_dir = catalog.DISCOVERY_SKILL.parent
+        original_parent = skill_dir.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "skills"
+            outside.mkdir()
+            moved = Path(tmp) / "real-skills"
+            original_parent.rename(moved)
+            try:
+                original_parent.symlink_to(moved)
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    catalog.discovery_skill_bytes()
+            finally:
+                if original_parent.is_symlink() or original_parent.exists():
+                    original_parent.unlink()
+                moved.rename(original_parent)
 
     def test_upstream_batched_per_ref(self):
         c = copy.deepcopy(self.data)

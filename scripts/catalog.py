@@ -284,6 +284,7 @@ def render(c, m):
 
 
 def discovery_skill_bytes():
+    assert_repo_file(DISCOVERY_SKILL)
     check(DISCOVERY_SKILL.is_file() and not DISCOVERY_SKILL.is_symlink(), "Missing canonical discovery skill")
     return DISCOVERY_SKILL.read_bytes()
 
@@ -297,14 +298,29 @@ def assert_repo_file(path):
         if current == ROOT or current.parent == current:
             break
         current = current.parent
-    resolved = path.parent.resolve()
+    anchor = path.parent if path.parent.exists() else ROOT
+    resolved = anchor.resolve()
     check(resolved == root or root in resolved.parents, f"Host skill path escapes repository: {path}")
+
+
+def ensure_repo_dir(directory):
+    """Create a directory under ROOT without following a symlinked parent."""
+    relative = directory.relative_to(ROOT)
+    current = ROOT
+    for part in relative.parts:
+        current = current / part
+        if current.exists() or current.is_symlink():
+            check(not current.is_symlink(), f"Refusing symlink: {current.relative_to(ROOT)}")
+            check(current.is_dir(), f"Host skill parent is not a directory: {current.relative_to(ROOT)}")
+        else:
+            current.mkdir()
+    assert_repo_file(directory / ".keep")
 
 
 def sync_host_discovery_skills():
     payload = discovery_skill_bytes()
     for path in HOST_DISCOVERY_SKILLS:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        ensure_repo_dir(path.parent)
         assert_repo_file(path)
         if not path.exists() or path.read_bytes() != payload:
             path.write_bytes(payload)
