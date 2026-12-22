@@ -58,5 +58,30 @@ See [validation scope](VALIDATION.md) for what has and has not actually been tes
 | Codex | `.agents/skills/` | [Skill authoring](https://developers.openai.com/codex/skills) |
 | Claude Code | `.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | GitHub Copilot in VS Code | `.github/skills/` | [Agent Skills reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) |
+| Grok Build Agents Window | `.agents/skills/` or `.cursor/skills/` | [Agent skills](https://docs.grok.com/build/agents-window/skills) |
+| Grok Build Terminal UI | `.grok/skills/` | [Skills, plugins and marketplaces](https://docs.grok.com/build/features/skills-plugins-marketplaces) |
+| Grok Bot | Bot skill library, not a project folder | [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations) |
+| Grok apps | No documented skill directory | [Welcome to Grok](https://docs.grok.com/grok/overview) |
 
 Check the actual host version, supported directory and precedence rules before copying anything. Other hosts may choose different locations or require plugin packaging. No host is required for using the catalog.
+
+## Grok, Grok Build and Grok Bot
+
+Use one reviewed skill directory and the same discovery workflow on every Grok surface. Do not install the whole catalog, and do not treat a listing as permission to run upstream scripts.
+
+This repository publishes only its own discovery skill into the project folders Grok Build scans:
+
+- `.agents/skills/discover-agent-skills/` and `.cursor/skills/discover-agent-skills/` for the Agents Window, including Cloud Agents that read project skills
+- `.grok/skills/discover-agent-skills/` for the Terminal UI
+
+Those copies are generated from [skills/discover-agent-skills/SKILL.md](skills/discover-agent-skills/SKILL.md). `python scripts/catalog.py generate` refreshes them; `python scripts/catalog.py check` fails if they drift.
+
+User-level `~/.agents/skills/` is the directory both Grok Build surfaces document as shared. Use it only when the user asked for a global install. Cloud Agents do not automatically receive unsynced `~/.agents/skills/` files; project copies remain the reliable path for repository work.
+
+To import this repository into Grok Build from GitHub, use the plugin manifests in `.cursor-plugin/` or the root Agent Plugins `plugin.json`. The plugin contains only the discovery skill. Catalog entries still point at original publishers.
+
+Grok Bot keeps skills in a private library shared by the user's Bots. After review, ask the Bot to save the selected skill under the same name and description. Enable it under **Connect apps** if a Bot cannot see a private skill. A Bot can also read `SKILL.md` from its computer; reading a file is not the same as saving it to the library.
+
+Grok on the web and mobile apps documents chat, files and connectors. Those docs do not describe an Agent Skills loader. Give Grok the catalog links or the discovery skill text, then follow the same review steps. Do not report a skill as installed on Grok apps.
+
+When the same task may run on more than one of these hosts, keep the skill name, description and body identical, install only into destinations the user approved, and report any host where activation could not be verified.

@@ -126,6 +126,25 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 shutil.copytree(ROOT / "skills/discover-agent-skills", dest)
 
+    def test_grok_host_discovery_skill_copies_match(self):
+        canonical = (ROOT / "skills/discover-agent-skills/SKILL.md").read_bytes()
+        self.assertIn(b"Grok Build Agents Window", canonical)
+        self.assertIn(b"Grok Bot", canonical)
+        self.assertIn(b"Grok apps", canonical)
+        for path in catalog.HOST_DISCOVERY_SKILLS:
+            self.assertEqual(path.read_bytes(), canonical, path)
+
+    def test_grok_plugin_manifests_ship_only_discovery_skill(self):
+        plugin = json.loads((ROOT / ".cursor-plugin/plugin.json").read_text())
+        marketplace = json.loads((ROOT / ".cursor-plugin/marketplace.json").read_text())
+        agent_plugin = json.loads((ROOT / "plugin.json").read_text())
+        self.assertEqual(plugin["name"], "awesome-agent-skills")
+        self.assertEqual(plugin["skills"], "./skills/")
+        self.assertEqual(agent_plugin["skills"], "./skills/")
+        self.assertEqual(marketplace["plugins"][0]["source"], ".")
+        skill_dirs = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
+        self.assertEqual(skill_dirs, ["discover-agent-skills"])
+
     def test_upstream_batched_per_ref(self):
         c = copy.deepcopy(self.data)
         c["skills"] = [s for s in c["skills"] if s["source"]["repository"] == "angular/skills"]

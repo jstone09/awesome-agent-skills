@@ -1,0 +1,19 @@
+{
+  "name": "awesome-agent-skills",
+  "owner": {
+    "name": "Awesome Agent Skills"
+  },
+  "metadata": {
+    "description": "Catalog discovery skill for Grok Build. Third-party skills stay at their original sources."
+  },
+  "plugins": [
+    {
+      "name": "awesome-agent-skills",
+      "source": ".",
+      "description": "Discover and compare public Agent Skills without mirroring upstream skill files.",
+      "version": "1.1.0",
+      "license": "MIT",
+      "skills": "./skills/"
+    }
+  ]
+}
