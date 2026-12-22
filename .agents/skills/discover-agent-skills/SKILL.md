@@ -30,7 +30,7 @@ Use the same reviewed skill directory on every host. Change only the destination
 | Grok Build Terminal UI | Project `.grok/skills/<name>/` | Keep the verified upstream link |
 | Both Grok Build surfaces | Install the same directory into each project path that surface reads, or use user-level `~/.agents/skills/<name>/` only when the user asked for a global install | Do not claim both surfaces loaded it unless both destinations were written |
 | Grok Bot | Save the reviewed skill into the Bot skill library with the same name and description | Follow the skill text in the current conversation and say the library save was not verified |
-| Grok apps (`grok.com`, iOS, Android) | No documented Agent Skills directory | Paste or attach this `SKILL.md` and the catalog links; do not claim a skill was installed |
+| Grok apps (`grok.com`, iOS, Android) | No documented Agent Skills directory | Paste or attach the reviewed skill's `SKILL.md` and the catalog links; do not claim a skill was installed |
 
 Never copy the whole catalog into a host. Install only the skills the user approved.
 
