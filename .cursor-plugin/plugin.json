@@ -1,0 +1,12 @@
+{
+  "name": "awesome-agent-skills",
+  "version": "1.1.0",
+  "description": "Discover public Agent Skills from the catalog. This plugin ships only the catalog's own discovery skill.",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "discovery",
+    "catalog"
+  ],
+  "skills": "./skills/"
+}

@@ -21,6 +21,14 @@ METRICS = ROOT / "metrics.json"
 CATEGORY_DIR = ROOT / "docs" / "categories"
 README = ROOT / "README.md"
 REPO = "MertGedik35/awesome-agent-skills"
+DISCOVERY_SKILL = ROOT / "skills" / "discover-agent-skills" / "SKILL.md"
+# Project paths that Grok Build surfaces actually scan. Keep these copies identical
+# to the canonical discovery skill; do not place third-party skills here.
+HOST_DISCOVERY_SKILLS = (
+    ROOT / ".agents" / "skills" / "discover-agent-skills" / "SKILL.md",
+    ROOT / ".cursor" / "skills" / "discover-agent-skills" / "SKILL.md",
+    ROOT / ".grok" / "skills" / "discover-agent-skills" / "SKILL.md",
+)
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 SHA = re.compile(r"^[a-f0-9]{40}$")
@@ -190,6 +198,7 @@ def render(c, m):
         "",
         "- **For people:** Browse by category, compare measured adoption, and follow the skill's upstream documentation to install it.",
         "- **For agents:** Read [skills.json](skills.json) and [metrics.json](metrics.json), or use the [discovery skill](skills/discover-agent-skills/SKILL.md).",
+        "- **For Grok hosts:** Follow [Agent integration](AGENT_USAGE.md) for Grok apps, Grok Build and Grok Bot. The same discovery skill is published at the project paths those hosts scan.",
         "- **For contributors:** Suggest a public, useful skill via a PR or issue. See [CONTRIBUTING.md](CONTRIBUTING.md).",
         "",
         "### Ask your agent",
@@ -270,6 +279,25 @@ def render(c, m):
         "",
     ]
     return "\n".join(lines)
+
+
+def discovery_skill_bytes():
+    check(DISCOVERY_SKILL.is_file(), "Missing canonical discovery skill")
+    return DISCOVERY_SKILL.read_bytes()
+
+
+def sync_host_discovery_skills():
+    payload = discovery_skill_bytes()
+    for path in HOST_DISCOVERY_SKILLS:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_bytes() != payload:
+            path.write_bytes(payload)
+
+
+def check_host_discovery_skills():
+    payload = discovery_skill_bytes()
+    for path in HOST_DISCOVERY_SKILLS:
+        check(path.is_file() and path.read_bytes() == payload, f"{path.relative_to(ROOT)} is stale; run generate")
 
 
 def render_categories(c, m):
@@ -443,12 +471,14 @@ def main():
         for path, content in generated.items():
             check(path.exists() and path.read_text(encoding="utf-8") == content, f"{path.name} is stale; run generate")
         check(set(CATEGORY_DIR.glob("*.md")) == set(generated) - {README}, "Unexpected generated category pages")
+        check_host_discovery_skills()
     else:
         CATEGORY_DIR.mkdir(parents=True, exist_ok=True)
         for path, content in generated.items():
             path.write_text(content, encoding="utf-8")
         for stale in set(CATEGORY_DIR.glob("*.md")) - set(generated):
             stale.unlink()
+        sync_host_discovery_skills()
     print(f"Validated {total} catalog entries across {len(c['sources'])} source repositories.")
     return 1 if failures else 0
 

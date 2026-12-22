@@ -15,6 +15,7 @@ An independent, human- and agent-readable catalog for the open [Agent Skills sta
 
 - **For people:** Browse by category, compare measured adoption, and follow the skill's upstream documentation to install it.
 - **For agents:** Read [skills.json](skills.json) and [metrics.json](metrics.json), or use the [discovery skill](skills/discover-agent-skills/SKILL.md).
+- **For Grok hosts:** Follow [Agent integration](AGENT_USAGE.md) for Grok apps, Grok Build and Grok Bot. The same discovery skill is published at the project paths those hosts scan.
 - **For contributors:** Suggest a public, useful skill via a PR or issue. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Ask your agent
