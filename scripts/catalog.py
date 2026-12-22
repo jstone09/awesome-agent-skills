@@ -28,6 +28,8 @@ HOST_DISCOVERY_SKILLS = (
     ROOT / ".agents" / "skills" / "discover-agent-skills" / "SKILL.md",
     ROOT / ".cursor" / "skills" / "discover-agent-skills" / "SKILL.md",
     ROOT / ".grok" / "skills" / "discover-agent-skills" / "SKILL.md",
+    ROOT / "hosts" / "grok-bot" / "discover-agent-skills" / "SKILL.md",
+    ROOT / "hosts" / "grok" / "discover-agent-skills" / "SKILL.md",
 )
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -282,14 +284,28 @@ def render(c, m):
 
 
 def discovery_skill_bytes():
-    check(DISCOVERY_SKILL.is_file(), "Missing canonical discovery skill")
+    check(DISCOVERY_SKILL.is_file() and not DISCOVERY_SKILL.is_symlink(), "Missing canonical discovery skill")
     return DISCOVERY_SKILL.read_bytes()
+
+
+def assert_repo_file(path):
+    """Reject links so generate/check cannot read or write outside the checkout."""
+    root = ROOT.resolve()
+    current = path
+    while True:
+        check(not current.is_symlink(), f"Refusing symlink: {current.relative_to(ROOT) if current != ROOT else current}")
+        if current == ROOT or current.parent == current:
+            break
+        current = current.parent
+    resolved = path.parent.resolve()
+    check(resolved == root or root in resolved.parents, f"Host skill path escapes repository: {path}")
 
 
 def sync_host_discovery_skills():
     payload = discovery_skill_bytes()
     for path in HOST_DISCOVERY_SKILLS:
         path.parent.mkdir(parents=True, exist_ok=True)
+        assert_repo_file(path)
         if not path.exists() or path.read_bytes() != payload:
             path.write_bytes(payload)
 
@@ -297,7 +313,8 @@ def sync_host_discovery_skills():
 def check_host_discovery_skills():
     payload = discovery_skill_bytes()
     for path in HOST_DISCOVERY_SKILLS:
-        check(path.is_file() and path.read_bytes() == payload, f"{path.relative_to(ROOT)} is stale; run generate")
+        assert_repo_file(path)
+        check(path.is_file() and not path.is_symlink() and path.read_bytes() == payload, f"{path.relative_to(ROOT)} is stale; run generate")
 
 
 def render_categories(c, m):

@@ -140,10 +140,30 @@ class ReleaseTests(unittest.TestCase):
         agent_plugin = json.loads((ROOT / "plugin.json").read_text())
         self.assertEqual(plugin["name"], "awesome-agent-skills")
         self.assertEqual(plugin["skills"], "./skills/")
-        self.assertEqual(agent_plugin["skills"], "./skills/")
+        self.assertEqual(agent_plugin["$schema"], "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json")
+        self.assertNotIn("skills", agent_plugin)
         self.assertEqual(marketplace["plugins"][0]["source"], ".")
         skill_dirs = sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir())
         self.assertEqual(skill_dirs, ["discover-agent-skills"])
+
+    def test_host_skill_sync_rejects_symlink(self):
+        target = catalog.HOST_DISCOVERY_SKILLS[0]
+        original = target.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "outside.md"
+            outside.write_bytes(b"do-not-touch")
+            target.unlink()
+            target.symlink_to(outside)
+            try:
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    catalog.check_host_discovery_skills()
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    catalog.sync_host_discovery_skills()
+                self.assertEqual(outside.read_bytes(), b"do-not-touch")
+            finally:
+                if target.is_symlink() or target.exists():
+                    target.unlink()
+                target.write_bytes(original)
 
     def test_upstream_batched_per_ref(self):
         c = copy.deepcopy(self.data)

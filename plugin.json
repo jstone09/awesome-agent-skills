@@ -1,7 +1,7 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "awesome-agent-skills",
   "version": "1.1.0",
   "description": "Discover public Agent Skills from the catalog. This plugin ships only the catalog's own discovery skill.",
-  "license": "MIT",
-  "skills": "./skills/"
+  "license": "MIT"
 }
