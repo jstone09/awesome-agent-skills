@@ -184,21 +184,22 @@ class ReleaseTests(unittest.TestCase):
                 catalog.ROOT = old_root
 
     def test_canonical_skill_rejects_symlinked_parent(self):
-        skill_dir = catalog.DISCOVERY_SKILL.parent
-        original_parent = skill_dir.parent
         with tempfile.TemporaryDirectory() as tmp:
-            outside = Path(tmp) / "skills"
-            outside.mkdir()
-            moved = Path(tmp) / "real-skills"
-            original_parent.rename(moved)
+            root = Path(tmp)
+            real_skills = root / "real-skills" / "discover-agent-skills"
+            real_skills.mkdir(parents=True)
+            (real_skills / "SKILL.md").write_text("---\nname: discover-agent-skills\n---\n", encoding="utf-8")
+            (root / "skills").symlink_to(root / "real-skills")
+            old_root = catalog.ROOT
+            old_skill = catalog.DISCOVERY_SKILL
+            catalog.ROOT = root
+            catalog.DISCOVERY_SKILL = root / "skills" / "discover-agent-skills" / "SKILL.md"
             try:
-                original_parent.symlink_to(moved)
                 with self.assertRaisesRegex(ValueError, "symlink"):
                     catalog.discovery_skill_bytes()
             finally:
-                if original_parent.is_symlink() or original_parent.exists():
-                    original_parent.unlink()
-                moved.rename(original_parent)
+                catalog.ROOT = old_root
+                catalog.DISCOVERY_SKILL = old_skill
 
     def test_upstream_batched_per_ref(self):
         c = copy.deepcopy(self.data)
